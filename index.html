@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adivina el Pintor Famoso</title>
+    <style>
+        :root {
+            --bg-pastel: #f0e6ef;
+            --card-pastel: #ffffff;
+            --primary-pastel: #b8c0ff;
+            --accent-pastel: #f7d6e0;
+            --success-pastel: #c8e6c9;
+            --error-pastel: #ffcdd2;
+            --text-dark: #4a4e69;
+            --btn-hover: #a3a8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-pastel);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-pastel);
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #6c5ce7;
+            margin-bottom: 10px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            background-color: var(--bg-pastel);
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background-color: #faf0ca;
+            border-left: 6px solid #f4a261;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #d4a373;
+        }
+
+        .hints-list {
+            list-style: none;
+        }
+
+        .hints-list li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+            line-height: 1.4;
+        }
+
+        .hints-list li::before {
+            content: "🎨";
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 500px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-option {
+            background-color: var(--primary-pastel);
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-option:hover {
+            background-color: var(--btn-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-option.correct {
+            background-color: var(--success-pastel) !important;
+            color: #2e7d32;
+        }
+
+        .btn-option.incorrect {
+            background-color: var(--error-pastel) !important;
+            color: #c62828;
+        }
+
+        .feedback {
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 30px;
+            margin-bottom: 15px;
+        }
+
+        .btn-action {
+            background-color: var(--accent-pastel);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            filter: brightness(0.95);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .final-screen h2 {
+            font-size: 2.2rem;
+            color: #6c5ce7;
+            margin-bottom: 15px;
+        }
+
+        .final-screen p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .trophy {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Pantalla del Juego -->
+    <div id="game-screen">
+        <header>
+            <h1>🎨 Pintores Famosos</h1>
+            <p>Descubre al artista a través de las pistas</p>
+        </header>
+
+        <div class="score-board">
+            <span id="question-count">Pregunta: 1/5</span>
+            <span id="score">Puntos: 0</span>
+        </div>
+
+        <div class="card">
+            <h2 id="artwork-title">Obra famosa: "..."</h2>
+            <ul class="hints-list" id="hints-container">
+                <!-- Pistas dinámicas -->
+            </ul>
+        </div>
+
+        <div class="feedback" id="feedback-text"></div>
+
+        <div class="options-grid" id="options-container">
+            <!-- Botones de opciones -->
+        </div>
+
+        <button id="next-btn" class="btn-action hidden" onclick="nextQuestion()">Siguiente Pregunta</button>
+    </div>
+
+    <!-- Pantalla Final -->
+    <div id="final-screen" class="final-screen hidden">
+        <div class="trophy">🏆</div>
+        <h2>¡Felicitaciones!</h2>
+        <p>Has completado el desafío de arte.</p>
+        <p>Puntaje final: <strong id="final-score">0</strong> / 25 puntos</p>
+        <button class="btn-action" onclick="restartGame()">Jugar de Nuevo</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            title: 'Obra emblemática: "La Gioconda" (Mona Lisa)',
+            hints: [
+                'Fue un polímata del Renacimiento italiano (pintor, anatomista, inventor).',
+                'Utilizó la famosa técnica del "sfumato" para suavizar los contornos.',
+                'Su obra se exhibe actualmente en el Museo del Louvre en París.'
+            ],
+            options: ['Leonardo da Vinci', 'Miguel Ángel', 'Rafael Sanzio', 'Sandro Botticelli'],
+            correct: 0
+        },
+        {
+            title: 'Obra emblemática: "La Noche Estrellada"',
+            hints: [
+                'Pintor posimpresionista neerlandés famoso por sus pinceladas gruesas y expresivas.',
+                'Pintó esta obra desde la ventana de su habitación en el asilo de Saint-Paul-de-Mausole.',
+                'Solo vendió un cuadro en vida y mantuvo una estrecha correspondencia con su hermano Theo.'
+            ],
+            options: ['Claude Monet', 'Vincent van Gogh', 'Paul Gauguin', 'Pablo Picasso'],
+            correct: 1
+        },
+        {
+            title: 'Obra emblemática: "Las Meninas"',
+            hints: [
+                'Máximo exponente del Barroco español y pintor de cámara del rey Felipe IV.',
+                'El pintor aparece retratado dentro del propio cuadro sosteniendo la paleta y el pincel.',
+                'Destaca por el uso maestro de la perspectiva atmosférica y el juego de luces.'
+            ],
+            options: ['Francisco de Goya', 'El Greco', 'Diego Velázquez', 'Bartolomé Esteban Murillo'],
+            correct: 2
+        },
+        {
+            title: 'Obra emblemática: "Guernica"',
+            hints: [
+                'Pintor y escultor español, cofundador del movimiento Cubista.',
+                'Esta monumental obra en blanco y negro representa el horror del bombardeo a una villa vasca.',
+                'Es considerado uno de los artistas más influyentes e innovadores del siglo XX.'
+            ],
+            options: ['Salvador Dalí', 'Joan Miró', 'Wassily Kandinsky', 'Pablo Picasso'],
+            correct: 3
+        },
+        {
+            title: 'Obra emblemática: "Imprensión, sol naciente"',
+            hints: [
+                'Pintor francés cuya obra dio nombre al movimiento "Impresionismo".',
+                'Le fascinaba pintar al aire libre para capturar la luz y las variaciones del tiempo.',
+                'Es célebre por sus series de pinturas de nenúfares en su jardín de Giverny.'
+            ],
+            options: ['Claude Monet', 'Edouard Manet', 'Edgar Degas', 'Pierre-Auguste Renoir'],
+            correct: 0
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    const POINTS_PER_QUESTION = 5;
+
+    const questionCountEl = document.getElementById('question-count');
+    const scoreEl = document.getElementById('score');
+    const artworkTitleEl = document.getElementById('artwork-title');
+    const hintsContainerEl = document.getElementById('hints-container');
+    const optionsContainerEl = document.getElementById('options-container');
+    const feedbackTextEl = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+
+    function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        
+        questionCountEl.textContent = `Pregunta: ${currentQuestionIndex + 1}/${questions.length}`;
+        artworkTitleEl.textContent = q.title;
+        feedbackTextEl.textContent = '';
+        feedbackTextEl.style.color = 'inherit';
+        nextBtn.classList.add('hidden');
+
+        // Cargar pistas
+        hintsContainerEl.innerHTML = '';
+        q.hints.forEach(hint => {
+            const li = document.createElement('li');
+            li.textContent = hint;
+            hintsContainerEl.appendChild(li);
+        });
+
+        // Cargar opciones
+        optionsContainerEl.innerHTML = '';
+        q.options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option';
+            btn.textContent = option;
+            btn.onclick = () => selectOption(index, q.correct, btn);
+            optionsContainerEl.appendChild(btn);
+        });
+    }
+
+    function selectOption(selected, correct, selectedBtn) {
+        const buttons = optionsContainerEl.querySelectorAll('.btn-option');
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (selected === correct) {
+            score += POINTS_PER_QUESTION;
+            scoreEl.textContent = `Puntos: ${score}`;
+            selectedBtn.classList.add('correct');
+            feedbackTextEl.textContent = '¡Correcto! +5 puntos 🎉';
+            feedbackTextEl.style.color = '#2e7d32';
+        } else {
+            selectedBtn.classList.add('incorrect');
+            buttons[correct].classList.add('correct');
+            feedbackTextEl.textContent = `¡Incorrecto! La respuesta correcta era: ${questions[currentQuestionIndex].options[correct]}`;
+            feedbackTextEl.style.color = '#c62828';
+        }
+
+        if (currentQuestionIndex < questions.length - 1) {
+            nextBtn.classList.remove('hidden');
+        } else {
+            setTimeout(showFinalScreen, 1500);
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    function showFinalScreen() {
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('final-screen').classList.remove('hidden');
+        document.getElementById('final-score').textContent = score;
+    }
+
+    function restartGame() {
+        currentQuestionIndex = 0;
+        score = 0;
+        scoreEl.textContent = `Puntos: 0`;
+        document.getElementById('final-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    // Inicializar juego
+    loadQuestion();
+</script>
+
+</body>
+</html>
